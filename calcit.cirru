@@ -2074,7 +2074,7 @@
           :schema $ quote respo.dom/DomElement
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
-            if (nil? build-errors)
+            if (js-nullish? build-errors)
               do (render-app!) (clear-cache!) (remove-watch! *store :change)
                 add-watch! *store :change $ fn (next store) (render-app!)
                 println |Reloaded.
