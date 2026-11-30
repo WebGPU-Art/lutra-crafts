@@ -2,9 +2,9 @@
 
 WebGPU 几何与动画示例：[原 Demo](https://r.tiye.me/Triadica/lutra-crafts)。
 
-### Calcit 0.51.0 候选
+### Calcit 0.52.0 候选
 
-开发时需配对 Calcit / `@calcit/procs` 0.51.0 并重新构建。热更新继续通过 `hud!` 显示错误，场景和几何逻辑不变。此候选依赖正式 Lagopus 0.5.21、Quaternion 0.2.29、Respo 0.20.1 和 UI 0.16.7。
+开发时需配对 Calcit / `@calcit/procs` 0.52.0 并重新构建。热更新继续通过 `hud!` 显示错误，场景和几何逻辑不变。此候选依赖正式 Lagopus 0.5.22、Quaternion 0.2.31、Respo 0.20.3 和 UI 0.16.9。
 
 ### Calcit 0.46.0 使用者影响
 
