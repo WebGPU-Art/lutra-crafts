@@ -1643,7 +1643,7 @@
                     map (range 12)
                       fn (_component) (random-shift 0 100)
               js-object (:particleCount item-count)
-                :initialBuffer $ new js/Float32Array $ to-js-data values
+                :initialBuffer $ calcit.js/new js/Float32Array $ calcit.js/to-js-data values
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn Number (-> JsObject) (:features :js-ffi)
@@ -1838,7 +1838,7 @@
           :examples $ []
           :schema $ quote Number
         'time-params $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn time-params (elapsed) (js-array elapsed)
+          :code $ quote $ defn time-params (elapsed) (calcit.js/js-array elapsed)
           :examples $ []
           :ffi $ {} (:backend :js) (:target :browser)
           :schema $ quote $ Fn Number (-> JsObject) (:features :js-ffi)
@@ -2040,15 +2040,15 @@
             if
               and bloom? $ not mobile?
               enableBloom
-            if dev? $ load-console-formatter!
-            js-await $ initializeContext
+            if dev? $ calcit.js/load-console-formatter!
+            calcit.js/js-await $ initializeContext
             initializeCanvasTextures
             ; reset-clear-color! $ either bg-color $ :: :rgba 0.04 0 0.1 0.98
             render-app!
             ; renderControl
             startControlLoop 10 onControlEvent
             registerShaderResult handle-compilation
-            set! js/window.onresize $ fn (e) (resetCanvasSize canvas) (initializeCanvasTextures) (; paintLagopusTree)
+            calcit.js/set! js/window.onresize $ fn (e) (resetCanvasSize canvas) (initializeCanvasTextures) (; paintLagopusTree)
             resetCanvasSize canvas
             add-watch! *store :change $ fn (next store) (render-app!) (; paintLagopusTree)
             setupMouseEvents canvas
@@ -2315,7 +2315,7 @@
           :examples $ []
           :schema $ quote $ Fn Number (-> Number) (:features :js-ffi)
         'shader-params $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn shader-params (a b c d) (js-array a b c d)
+          :code $ quote $ defn shader-params (a b c d) (calcit.js/js-array a b c d)
           :examples $ []
           :schema $ quote $ Fn Number Number Number Number (-> JsObject) (:features :js-ffi)
       :ns $ %{} 'NsEntry (:doc |)
