@@ -1310,11 +1310,10 @@
           :schema $ quote $ List quaternion.vector/V3
         'load-primes $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro load-primes ()
-            &data-to-code $ parse-cirru-edn-as (read-file |./primes.cirru) (List Number)
+            quasiquote $ parse-cirru-edn-as (include-text |primes.cirru) (List Number)
           :examples $ []
           :schema $ quote $ Macro
             -> $ Expr $ List Number
-            :capabilities :fs-read
         'moves $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def moves
             [] (v3 1 0 0) (v3 0 0 -1) (v3 0 1 0) (v3 -1 0 0) (v3 0 0 1) (v3 0 -1 0)
@@ -2048,11 +2047,12 @@
           :schema $ quote Bool
         'inline-shader $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro inline-shader (path)
-            read-file $ str |shaders/ path |.wgsl
+            let
+                shader $ str |shaders/ path |.wgsl
+              quasiquote $ include-text ~shader
           :examples $ []
           :schema $ quote $ Macro (Expr String)
             -> $ Expr String
-            :capabilities :fs-read
         'mobile? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def mobile? (detect-mobile?)
           :examples $ []
