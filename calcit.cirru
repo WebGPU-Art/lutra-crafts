@@ -16,9 +16,12 @@
                 r0 2
                 t0 $ performance-now
               group ({})
-                comp-polylines-marked $ {} (; :topology :line-strip) (:shader concentric-shader)
-                  ; :attrs-list $ [] $ : float32x3 :position
-                  :writer $ fn (write!)
+                comp-polylines-marked $ {}
+                  :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from concentric-shader
+                  :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
+                    hint-fn $ Fn
+                      Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                      -> Unit
                     -> 60 range $ each $ fn (hi)
                       let
                           r $ + 2 r0 $ * 4 hi
@@ -29,24 +32,26 @@
                               angle $ * idx angle-unit
                               x $ * r $ cos angle
                               y $ * r $ sin angle
-                              angle $ pow (* 0.4 hi) 0.5
-                              x1 $ * (cos angle) x
-                              x2 $ * (sin angle) x
-                            write! $ [] $ :: :vertex (v3 x y 0) 1. hi
+                            write! $ [] $ lagopus.comp.curves/AxisStrokePoint :vertex (v3 x y 0) 1. hi
                         write! break-mark
-                  :get-params $ fn () $ shader-params
-                    * 0.01 $ - (performance-now) t0 20000
-                    , 0 0 0
+                    , &unit
+                  :get-params $ lagopus.comp.curves/marked-polyline-opt $ js-value:from
+                    fn () $ shader-params
+                      * 0.01 $ - (performance-now) t0 20000
+                      , 0 0 0
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io :state)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi :state)
         'comp-sedimentary $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-sedimentary ()
             let
                 r0 80
               group ({})
-                comp-polylines-marked $ {} (; :topology :line-strip) (:shader sedimentary-shader)
-                  ; :attrs-list $ [] $ : float32x3 :position
-                  :writer $ fn (write!)
+                comp-polylines-marked $ {}
+                  :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from sedimentary-shader
+                  :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
+                    hint-fn $ Fn
+                      Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                      -> Unit
                     -> 4000 range $ each $ fn (hi)
                       let
                           r $ + r0 $ random/rand 1600
@@ -56,16 +61,18 @@
                         -> size inc range $ each $ fn (idx)
                           let
                               angle $ * idx angle-unit
-                            write! $ [] $ :: :vertex
+                            write! $ [] $ lagopus.comp.curves/AxisStrokePoint :vertex
                               v3
                                 * r $ cos angle
                                 * r $ sin angle
                                 , dh
                               , 3 hi
                         write! break-mark
-                  :get-params $ fn () $ shader-params 0 0 0 0
+                    , &unit
+                  :get-params $ lagopus.comp.curves/marked-polyline-opt $ js-value:from
+                    fn () $ shader-params 0 0 0 0
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io :state)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.cmop.sedimentary
           :require
@@ -84,9 +91,11 @@
       :defs $ {} $ 'comp-blinks
         %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-blinks ()
-            object $ {} (:shader wgsl-blinks) (:topology :triangle-list)
-              :attrs-list $ [] (:: :float32x3 :position) (:: :float32x3 :direction)
-              :data $ -> (range 20000)
+            object $ {}
+              :shader $ lagopus.alias/opt $ js-value:from wgsl-blinks
+              :topology $ lagopus.alias/opt :triangle-list
+              :attrs-list $ lagopus.alias/opt $ [] (lagopus.alias/AttrShorthand :float32x3 :position) (lagopus.alias/AttrShorthand :float32x3 :direction)
+              :data $ lagopus.alias/opt $ -> (range 20000)
                 map $ fn (idx)
                   let
                       r0 400
@@ -97,9 +106,9 @@
                       p1 $ &v+ p0 v1
                       p2 $ &v+ p0 v2
                       direction $ v-cross v1 v2
-                    [] (:: :vertex p0 direction) (:: :vertex p1 direction) (:: :vertex p2 direction)
+                    [] (lagopus.alias/VertexRow :v2 p0 direction) (lagopus.alias/VertexRow :v2 p1 direction) (lagopus.alias/VertexRow :v2 p2 direction)
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.blinks
           :require
@@ -117,9 +126,10 @@
             let
                 points $ fibo-grid-range 400
                 width 0.016
-              comp-curves $ {} (; :topology :line-list) (:shader wgsl-blow)
-                :curves $ -> points $ mapcat
-                  fn (p)
+              comp-curves $ {}
+                :shader $ lagopus.alias/opt $ js-value:from wgsl-blow
+                :curves $ lagopus.alias/opt $ -> points
+                  mapcat $ fn (p)
                     loop
                         acc $ []
                         a $ random/rand 100
@@ -129,16 +139,16 @@
                           gap $ + 3 $ random/rand 8
                         recur
                           conj acc $ []
-                            {}
-                              :position $ v-scale p $ + gap a
-                              :width $ * (+ gap a) width
-                            {}
-                              :position $ v-scale p $ + a gap l
-                              :width $ * (+ a gap l) width
+                            app.state/curve-point
+                              v-scale p $ + gap a
+                              * (+ gap a) width
+                            app.state/curve-point
+                              v-scale p $ + a gap l
+                              * (+ a gap l) width
                           + a gap l
                           dec step
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.blow
           :require
@@ -158,9 +168,12 @@
           :schema $ quote Number
         'comp-tree-1 $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-tree-1 ()
-            comp-polylines-marked $ {} (; :topology :line-strip) (:shader wgsl-tree-1)
-              ; :attrs-list $ [] $ : float32x3 :position
-              :writer $ fn (write!)
+            comp-polylines-marked $ {}
+              :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-tree-1
+              :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
+                hint-fn $ Fn
+                  Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                  -> Unit
                 let
                     r0 160
                     size 8000
@@ -173,35 +186,40 @@
                         angle $ * idx rot
                         h $ * ratio h0
                       write! $ [] break-mark
-                        :: :vertex (v3 0 h 0) 2 ratio
-                        :: :vertex
+                        lagopus.comp.curves/AxisStrokePoint :vertex (v3 0 h 0) 2 ratio
+                        lagopus.comp.curves/AxisStrokePoint :vertex
                           v+
                             v3
                               * r $ cos angle
                               , h $ * r $ sin angle
                             v3 (random/rand-shift 0 22) (random/rand-shift 0 22) (random/rand-shift 0 22)
                           , 10 ratio
-              :get-params $ fn () $ let
-                  v $ * 0.000001 $ now-ms
-                shader-params
-                  - v $ round-js v
-                  , 0 0 0
+                , &unit
+              :get-params $ lagopus.comp.curves/marked-polyline-opt $ js-value:from
+                fn () $ let
+                    v $ * 0.000001 $ now-ms
+                  shader-params
+                    - v $ round-js v
+                    , 0 0 0
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io :state)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi :state)
         'comp-tree-2 $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-tree-2 ()
             let
                 r0 180
                 h0 540
               group ({})
-                comp-polylines-marked $ {} (; :topology :line-strip) (:shader wgsl-tree-2-strip)
-                  ; :attrs-list $ [] $ : float32x3 :position
-                  :writer $ fn (write!)
+                comp-polylines-marked $ {}
+                  :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-tree-2-strip
+                  :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
+                    hint-fn $ Fn
+                      Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                      -> Unit
                     let
                         size 1200
                         rot $ * &PHI 0.06
                         top-rot $ / (* &PI) 0.5
-                      -> 1 range $ map $ fn (j)
+                      -> 1 range $ each $ fn (j)
                         -> size range $ each $ fn (idx)
                           let
                               ratio $ / idx size
@@ -215,7 +233,7 @@
                                 , h $ * r (sin angle)
                             when
                               = 0 $ .rem idx 16
-                              write! $ [] $ :: :vertex position 2 ratio
+                              write! $ [] $ lagopus.comp.curves/AxisStrokePoint :vertex position 2 ratio
                               let
                                   out-direction $ v3 (cos angle) 0 $ sin angle
                                   up-direction $ v3 0 1 0
@@ -225,78 +243,88 @@
                                   a2 $ + base-angle $ / &PI 3
                                   a3 $ + base-angle $ * 2 (/ &PI 3.2)
                                 write! $ []
-                                  :: :vertex
+                                  lagopus.comp.curves/AxisStrokePoint :vertex
                                     v+ position
                                       v-scale up-direction $ * 10 $ cos a1
                                       v-scale right-direction $ * 10 $ sin a1
                                     , 2 ratio
-                                  :: :vertex
+                                  lagopus.comp.curves/AxisStrokePoint :vertex
                                     v+ position
                                       v-scale up-direction $ * -10 $ cos a1
                                       v-scale right-direction $ * -10 $ sin a1
                                     , 2 ratio
                                   , break-mark
-                                    :: :vertex
+                                    lagopus.comp.curves/AxisStrokePoint :vertex
                                       v+ position
                                         v-scale up-direction $ * 10 $ cos a2
                                         v-scale right-direction $ * 10 $ sin a2
                                       , 2 ratio
-                                    :: :vertex
+                                    lagopus.comp.curves/AxisStrokePoint :vertex
                                       v+ position
                                         v-scale up-direction $ * -10 $ cos a2
                                         v-scale right-direction $ * -10 $ sin a2
                                       , 2 ratio
                                     , break-mark
-                                      :: :vertex
+                                      lagopus.comp.curves/AxisStrokePoint :vertex
                                         v+ position
                                           v-scale up-direction $ * 10 $ cos a3
                                           v-scale right-direction $ * 10 $ sin a3
                                         , 2 ratio
-                                      :: :vertex
+                                      lagopus.comp.curves/AxisStrokePoint :vertex
                                         v+ position
                                           v-scale up-direction $ * -10 $ cos a3
                                           v-scale right-direction $ * -10 $ sin a3
                                         , 2 ratio
                                       , break-mark
                               write! break-mark
-                            write! $ [] $ :: :vertex position 2 ratio
+                            write! $ [] $ lagopus.comp.curves/AxisStrokePoint :vertex position 2 ratio
                         write! break-mark
-                  :get-params $ fn () $ let
-                      v $ * 0.000001 $ now-ms
-                    shader-params
-                      - v $ round-js v
-                      , 0 0 0
-                comp-polylines-marked $ {} (; :topology :line-strip) (:shader wgsl-tree-2-strip)
-                  ; :attrs-list $ [] $ : float32x3 :position
-                  :writer $ fn (write!)
+                    , &unit
+                  :get-params $ lagopus.comp.curves/marked-polyline-opt $ js-value:from
+                    fn () $ let
+                        v $ * 0.000001 $ now-ms
+                      shader-params
+                        - v $ round-js v
+                        , 0 0 0
+                comp-polylines-marked $ {}
+                  :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-tree-2-strip
+                  :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
+                    hint-fn $ Fn
+                      Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                      -> Unit
                     let
                         size 40
                         angle-unit $ / (* 2 &PI) size
-                      -> size inc range $ map $ fn (idx)
+                      -> size inc range $ each $ fn (idx)
                         let
                             angle $ * idx angle-unit
-                          write! $ [] $ :: :vertex
+                          write! $ [] $ lagopus.comp.curves/AxisStrokePoint :vertex
                             v3
                               * r0 $ cos angle
                               , 0 $ * r0 $ sin angle
                             , 1 1
-                  :get-params $ fn () $ let
-                      v $ * 0.000001 $ now-ms
-                    shader-params
-                      - v $ round-js v
-                      , 0 0 0
+                    , &unit
+                  :get-params $ lagopus.comp.curves/marked-polyline-opt $ js-value:from
+                    fn () $ let
+                        v $ * 0.000001 $ now-ms
+                      shader-params
+                        - v $ round-js v
+                        , 0 0 0
                 comp-tree-1
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io :state)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi :state)
         'comp-tree-3 $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-tree-3 ()
             let
                 r0 180
                 h0 540
               group ({})
-                comp-polylines-marked $ {} (; :topology :line-strip) (:shader wgsl-tree-3-strip)
-                  ; :attrs-list $ [] $ : float32x3 :position
-                  :writer $ fn (write!)
+                comp-polylines-marked $ {}
+                  :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-tree-3-strip
+                  :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
+                    hint-fn $ Fn
+                      Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                      -> Unit
                     -> 28 range $ each $ fn (hi)
                       let
                           r $ - r0 $ * 6.4 hi
@@ -306,22 +334,25 @@
                         -> size inc range $ each $ fn (idx)
                           let
                               angle $ * idx angle-unit
-                            write! $ [] $ :: :vertex
+                            write! $ [] $ lagopus.comp.curves/AxisStrokePoint :vertex
                               v3
                                 * r $ cos angle
                                 , dh $ * r $ sin angle
                               , 8 hi
                         write! break-mark
-                  :get-params $ fn () $ shader-params 0 0 0 0
+                    , &unit
+                  :get-params $ lagopus.comp.curves/marked-polyline-opt $ js-value:from
+                    fn () $ shader-params 0 0 0 0
                 comp-tree-dark-area r0 h0
-                ; comp-tree-1
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io :state)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi :state)
         'comp-tree-dark-area $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-tree-dark-area (r0 h0)
-            object $ {} (:shader wgsl-tree-2-dark) (:topology :triangle-list)
-              :attrs-list $ [] $ :: :float32x3 :position
-              :data $ let
+            object $ {}
+              :shader $ lagopus.alias/opt $ js-value:from wgsl-tree-2-dark
+              :topology $ lagopus.alias/opt :triangle-list
+              :attrs-list $ lagopus.alias/opt $ [] (lagopus.alias/AttrShorthand :float32x3 :position)
+              :data $ lagopus.alias/opt $ let
                   size 10
                   angle-unit $ / (* 2 &PI) size
                 -> size range $ map $ fn (idx)
@@ -329,15 +360,15 @@
                       angle $ * idx angle-unit
                       angle2 $ * (inc idx) angle-unit
                     []
-                      :: :vertex $ v3 0 (- h0 4) 0
-                      :: :vertex $ v3
+                      lagopus.alias/VertexRow :v1 $ v3 0 (- h0 4) 0
+                      lagopus.alias/VertexRow :v1 $ v3
                         * (- r0 4) (cos angle)
                         , 0 $ * (- r0 4) (sin angle)
-                      :: :vertex $ v3
+                      lagopus.alias/VertexRow :v1 $ v3
                         * (- r0 4) (cos angle2)
                         , 0 $ * (- r0 4) (sin angle2)
           :examples $ []
-          :schema $ quote $ Fn Number Number (-> JsObject) (:features :io)
+          :schema $ quote $ Fn Number Number (-> JsObject) (:features :io :js-ffi)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.christmas-tree
           :require
@@ -398,8 +429,9 @@
           :schema $ quote $ Fn app.state/Store (-> JsObject) (:features :io :state)
         'comp-fur $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-fur ()
-            comp-curves $ {} (:shader wgsl-fur)
-              :curves $ -> (range 200)
+            comp-curves $ {}
+              :shader $ lagopus.alias/opt $ js-value:from wgsl-fur
+              :curves $ lagopus.alias/opt $ -> (range 200)
                 map $ fn (idx)
                   let
                       radian $ * 0.2 idx
@@ -409,11 +441,11 @@
                         , 0 $ * r (sin radian)
                     -> (range 100)
                       map $ fn (hi)
-                        {}
-                          :position $ v+ base $ v3 0 (* 2 hi) 0
-                          :width 0.6
+                        app.state/curve-point
+                          v+ base $ v3 0 (* 2 hi) 0
+                          , 0.6
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.container
           :require
@@ -447,15 +479,16 @@
             app.comp.snowflakes-demo :refer $ comp-snowflakes-demo
             app.state :refer $ cursor-state
     'app.comp.cube-combo $ %{} 'FileEntry
-      :defs $ {} $ 'comp-cubes
-        %{} 'CodeEntry (:doc |)
+      :defs $ {}
+        'comp-cubes $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-cubes ()
             let
                 cube-count 60
-              object $ {} (:shader cube-combo-wgsl)
-                :topology $ do :line-strip :triangle-list
-                :attrs-list $ [] (:: :float32x3 :position) (:: :float32x3 :metrics) (:: :uint32 :idx) (:: :float32x3 :offsets)
-                :data $ -> (range cube-count)
+              object $ {}
+                :shader $ lagopus.alias/opt $ js-value:from cube-combo-wgsl
+                :topology $ lagopus.alias/opt $ do :line-strip :triangle-list
+                :attrs-list $ lagopus.alias/opt $ [] (lagopus.alias/AttrShorthand :float32x3 :position) (lagopus.alias/AttrShorthand :float32x3 :metrics) (lagopus.alias/AttrShorthand :uint32 :idx) (lagopus.alias/AttrShorthand :float32x3 :offsets)
+                :data $ lagopus.alias/opt $ -> (range cube-count)
                   map $ fn (idx)
                     let
                         area 460
@@ -464,47 +497,42 @@
                         offset-x $ + 10 $ random/rand size-bound
                         offset-y $ + 10 $ random/rand size-bound
                         offset-z $ + 10 $ random/rand size-bound
-                        offsets $ [] offset-x offset-y offset-z
+                        offsets $ v3 offset-x offset-y offset-z
                       []
-                        {} (:idx idx) (:offsets offsets)
-                          :metrics $ [] -1 -1 1
-                          :position $ &v+ base $ v3 (negate offset-x) (negate offset-y) offset-z
-                        {} (:idx idx)
-                          :offsets $ v3 offset-x offset-y offset-z
-                          :metrics $ [] 1 -1 1
-                          :position $ &v+ base $ v3 offset-x (negate offset-y) offset-z
-                        {} (:idx idx)
-                          :offsets $ v3 offset-x offset-y offset-z
-                          :metrics $ [] 1 -1 -1
-                          :position $ &v+ base $ v3 offset-x (negate offset-y) (negate offset-z)
-                        {} (:idx idx)
-                          :offsets $ v3 offset-x offset-y offset-z
-                          :metrics $ [] -1 -1 -1
-                          :position $ &v+ base $ v3 (negate offset-x) (negate offset-y) (negate offset-z)
-                        {} (:idx idx)
-                          :offsets $ v3 offset-x offset-y offset-z
-                          :metrics $ [] -1 1 1
-                          :position $ &v+ base $ v3 (negate offset-x) offset-y offset-z
-                        {} (:idx idx)
-                          :offsets $ v3 offset-x offset-y offset-z
-                          :metrics $ [] 1 1 1
-                          :position $ &v+ base $ v3 offset-x offset-y offset-z
-                        {} (:idx idx)
-                          :offsets $ v3 offset-x offset-y offset-z
-                          :metrics $ [] 1 1 -1
-                          :position $ &v+ base $ v3 offset-x offset-y (negate offset-z)
-                        {} (:idx idx)
-                          :offsets $ v3 offset-x offset-y offset-z
-                          :metrics $ [] -1 1 -1
-                          :position $ &v+ base $ v3 (negate offset-x) offset-y (negate offset-z)
-                :indices $ let
+                        cube-vertex idx offsets ([] -1 -1 1)
+                          &v+ base $ v3 (negate offset-x) (negate offset-y) offset-z
+                        cube-vertex idx offsets ([] 1 -1 1)
+                          &v+ base $ v3 offset-x (negate offset-y) offset-z
+                        cube-vertex idx offsets ([] 1 -1 -1)
+                          &v+ base $ v3 offset-x (negate offset-y) (negate offset-z)
+                        cube-vertex idx offsets ([] -1 -1 -1)
+                          &v+ base $ v3 (negate offset-x) (negate offset-y) (negate offset-z)
+                        cube-vertex idx offsets ([] -1 1 1)
+                          &v+ base $ v3 (negate offset-x) offset-y offset-z
+                        cube-vertex idx offsets ([] 1 1 1)
+                          &v+ base $ v3 offset-x offset-y offset-z
+                        cube-vertex idx offsets ([] 1 1 -1)
+                          &v+ base $ v3 offset-x offset-y $ negate offset-z
+                        cube-vertex idx offsets ([] -1 1 -1)
+                          &v+ base $ v3 (negate offset-x) offset-y $ negate offset-z
+                :indices $ lagopus.alias/opt $ let
                     indices $ concat & $ [] ([] 0 1 2 0 2 3) ([] 0 1 5 0 4 5) ([] 1 2 6 1 6 5) ([] 2 3 6 3 6 7) ([] 0 3 4 3 4 7) ([] 4 5 6 4 6 7)
                   -> (range cube-count)
                     map $ fn (idx)
                       -> indices $ map $ fn (x)
                         + x $ * 8 idx
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi)
+        'cube-vertex $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn cube-vertex (idx offsets metrics position)
+            {}
+              :idx $ lagopus.alias/opt idx
+              :offsets $ lagopus.alias/opt offsets
+              :metrics $ lagopus.alias/opt metrics
+              :position $ lagopus.alias/opt position
+          :examples $ []
+          :schema $ quote $ Fn Number quaternion.vector/V3 (List Number) quaternion.vector/V3
+            -> $ Map Tag lagopus.alias/OptionValue
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.cube-combo
           :require
@@ -533,23 +561,27 @@
             , &unit
           :examples $ []
           :schema $ quote $ Fn Cube
-            Fn (List app.state/MarkedItem) (-> Unit)
+            Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
             , Number (-> Unit) (:features :io)
           :tests $ [] $ %{} 'TestEntry (:name |cube-writer)
             :code $ quote $ branch-next
               Cube :cube (quaternion.vector/v3 0 0 0) (quaternion.vector/v3 1 0 0) (quaternion.vector/v3 1 0 -1) (quaternion.vector/v3 0 0 -1) (quaternion.vector/v3 0 1 0) (quaternion.vector/v3 1 1 0) (quaternion.vector/v3 1 1 -1) (quaternion.vector/v3 0 1 -1)
-              fn (records)
-                hint-fn $ Fn (List app.state/MarkedItem) (-> Unit)
-                assert= 20 $ count records
-                assert= break-mark $ .unwrap $ last records
+              fn (chunk)
+                hint-fn $ Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                match chunk
+                  (List records)
+                    do
+                      assert= 20 $ count records
+                      assert= break-mark $ .unwrap $ last records
+                  _ $ raise "|Expected list chunk"
               , 0
             :tags $ #{} :unit
         'comp-cubes-tree $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-cubes-tree ()
-            comp-polylines-marked $ {} (; :shader wgsl-split-triangles)
-              :writer $ fn (write!)
+            comp-polylines-marked $ {} $ :writer
+              lagopus.comp.curves/marked-polyline-opt $ fn (write!)
                 hint-fn $ Fn
-                  Fn (List app.state/MarkedItem) (-> Unit)
+                  Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   -> Unit
                 let
                     cube $ Cube :cube (v3 0 0 0) (v3 100 0 0) (v3 100 0 -100) (v3 0 0 -100) (v3 0 100 0) (v3 100 100 0) (v3 100 100 -100) (v3 0 100 -100)
@@ -574,10 +606,10 @@
                 l 2
               match cube $
                 :cube p0 p1 p2 p3 p4 p5 p6 p7
-                write! $ [] (app.state/MarkedPoint :vertex p0 w l) (app.state/MarkedPoint :vertex p1 w l) (app.state/MarkedPoint :vertex p2 w l) (app.state/MarkedPoint :vertex p3 w l) (app.state/MarkedPoint :vertex p0 w l) (app.state/MarkedPoint :vertex p4 w l) (app.state/MarkedPoint :vertex p5 w l) (app.state/MarkedPoint :vertex p6 w l) (app.state/MarkedPoint :vertex p7 w l) (app.state/MarkedPoint :vertex p4 w l) break-mark (app.state/MarkedPoint :vertex p1 w l) (app.state/MarkedPoint :vertex p5 w l) break-mark (app.state/MarkedPoint :vertex p2 w l) (app.state/MarkedPoint :vertex p6 w l) break-mark (app.state/MarkedPoint :vertex p3 w l) (app.state/MarkedPoint :vertex p7 w l) break-mark
+                write! $ [] (lagopus.comp.curves/AxisStrokePoint :vertex p0 w l) (lagopus.comp.curves/AxisStrokePoint :vertex p1 w l) (lagopus.comp.curves/AxisStrokePoint :vertex p2 w l) (lagopus.comp.curves/AxisStrokePoint :vertex p3 w l) (lagopus.comp.curves/AxisStrokePoint :vertex p0 w l) (lagopus.comp.curves/AxisStrokePoint :vertex p4 w l) (lagopus.comp.curves/AxisStrokePoint :vertex p5 w l) (lagopus.comp.curves/AxisStrokePoint :vertex p6 w l) (lagopus.comp.curves/AxisStrokePoint :vertex p7 w l) (lagopus.comp.curves/AxisStrokePoint :vertex p4 w l) break-mark (lagopus.comp.curves/AxisStrokePoint :vertex p1 w l) (lagopus.comp.curves/AxisStrokePoint :vertex p5 w l) break-mark (lagopus.comp.curves/AxisStrokePoint :vertex p2 w l) (lagopus.comp.curves/AxisStrokePoint :vertex p6 w l) break-mark (lagopus.comp.curves/AxisStrokePoint :vertex p3 w l) (lagopus.comp.curves/AxisStrokePoint :vertex p7 w l) break-mark
           :examples $ []
           :schema $ quote $ Fn Cube
-            Fn (List app.state/MarkedItem) (-> Unit)
+            Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
             -> Unit
         'rotate-d1 $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn rotate-d1 (cube ratio scale)
@@ -662,8 +694,12 @@
         %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-fireworks ()
             group ({})
-              comp-polylines-marked $ {} (:shader wgsl-fireworks)
-                :writer $ fn (write!)
+              comp-polylines-marked $ {}
+                :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-fireworks
+                :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
+                  hint-fn $ Fn
+                    Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                    -> Unit
                   loop
                       n 0
                     if (&< n 2000)
@@ -687,13 +723,14 @@
                                       v-scale v $ &* 6 $ &* t a1
                                       v-scale (v3 0 -0.4 0)
                                         &* (&* t t) 0.5
-                                  write! $ : vertex p w color
+                                  write! $ lagopus.comp.curves/AxisStrokePoint :vertex p w color
                                   if (&< i upper)
                                     recur $ inc i
                             write! break-mark
                         recur $ inc n
+                  , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io :state)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi :state)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.fireworks
           :require
@@ -726,15 +763,15 @@
                     map $ fn (idx)
                       rotate-3d v-zero forward (&* theta0 idx) line0
                   width 0.2
-                write! $ [] (app.state/LinePoint :vertex p0 width)
-                  app.state/LinePoint :vertex (&v+ p0 v0) width
+                write! $ [] (lagopus.comp.curves/PolylinePoint :vertex p0 width)
+                  lagopus.comp.curves/PolylinePoint :vertex (&v+ p0 v0) width
                   , break-mark
                 -> lines $ each $ fn (line)
                   build-umbrella p-next line v0 parts elevation decay (dec step) write!
             , &unit
           :examples $ []
           :schema $ quote $ Fn quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 Number Number Number Number
-            Fn (List app.state/LineItem) (-> Unit)
+            Fn lagopus.comp.curves/PolylineChunk $ -> Unit
             -> Unit
             :features :io
         'comp-flower-ball $ %{} 'CodeEntry (:doc |)
@@ -746,11 +783,11 @@
                 iteration 7
                 unit 800
                 origin $ v3 0 (negate unit) 0
-              ; js/console.log $ .flatten ps
-              comp-polylines $ {} (:shader wgsl-flower-ball)
-                :writer $ fn (write!)
+              comp-polylines $ {}
+                :shader $ lagopus.comp.curves/polyline-opt $ js-value:from wgsl-flower-ball
+                :writer $ lagopus.comp.curves/polyline-opt $ fn (write!)
                   hint-fn $ Fn
-                    Fn (List app.state/LineItem) (-> Unit)
+                    Fn lagopus.comp.curves/PolylineChunk $ -> Unit
                     -> Unit
                   ->
                     []
@@ -774,7 +811,7 @@
                         , parts elevation decay iteration write!
                   , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io :state)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi :state)
         'v-zero $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def v-zero (v3 0 0 0)
           :examples $ []
@@ -865,11 +902,14 @@
                 cursor $ :cursor states
                 tau $ tau-at states
               group ({})
-                object $ {} (:shader hyperbolic-helicoid-wgsl)
-                  :topology $ do :triangle-list :line-strip
-                  :attrs-list $ [] $ :: :float32x2 :position
-                  :data $ build-01-grid 80 6
-                  :get-params $ fn () $ shader-params tau 0 0 0
+                object $ {}
+                  :shader $ lagopus.alias/opt $ js-value:from hyperbolic-helicoid-wgsl
+                  :topology $ lagopus.alias/opt $ do :triangle-list :line-strip
+                  :attrs-list $ lagopus.alias/opt $ [] (lagopus.alias/AttrShorthand :float32x2 :position)
+                  :data $ lagopus.alias/opt $ build-01-grid 80 6
+                  :get-params $ lagopus.alias/opt $ fn ()
+                    hint-fn $ Fn (-> JsValue) (:features :js-ffi)
+                    js-value:from $ shader-params tau 0 0 0
                 comp-slider
                   {}
                     :position $ [] 0 240 0
@@ -884,7 +924,7 @@
                       d! $ Op :state cursor $ LocalState :hh
                         + tau $ * 0.01 dx
           :examples $ []
-          :schema $ quote $ Fn app.state/StateCursor (-> JsObject) (:features :io)
+          :schema $ quote $ Fn app.state/StateCursor (-> JsObject) (:features :io :js-ffi)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.helicoid
           :require
@@ -936,10 +976,14 @@
                         -> Unit
                       d! $ Op :state cursor $ LocalState :hopf-base move
                   , js/null
-                comp-polylines-marked $ {} (:shader wgsl-hopf)
-                  :writer $ fn (write!)
+                comp-polylines-marked $ {}
+                  :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-hopf
+                  :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
+                    hint-fn $ Fn
+                      Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                      -> Unit
                     -> (range 16)
-                      map $ fn (ring-idx)
+                      each $ fn (ring-idx)
                         let
                             circle-size 60
                           ->
@@ -955,20 +999,20 @@
                                   p $ v+ start
                                     v-scale rh1 $ cos theta
                                     v-scale rv1 $ sin theta
-                                if show? $ write! $ app.state/MarkedPoint :vertex p 1 1
+                                if show? $ write! $ lagopus.comp.curves/AxisStrokePoint :vertex p 1 1
                                 , p
-                            map-indexed $ fn (i control)
+                            each $ fn (control)
                               let
                                   circle $ decide-circle control
                                   n 80
                                 ->
                                   range $ inc n
-                                  map $ fn (idx)
+                                  each $ fn (idx)
                                     let
                                         ratio $ * 2 idx $ / &PI n
                                       match circle $
                                         :circle center rh rv
-                                        write! $ app.state/MarkedPoint :vertex
+                                        write! $ lagopus.comp.curves/AxisStrokePoint :vertex
                                           v-scale
                                             v+ center
                                               v-scale rh $ cos ratio
@@ -977,6 +1021,7 @@
                                           * 0.8 $ pow ring-idx 0.4
                                           , ring-idx
                                 write! break-mark
+                    , &unit
           :examples $ []
           :schema $ quote $ Fn app.state/StateCursor Bool (-> JsObject) (:features :io :js-ffi :state)
         'decide-circle $ %{} 'CodeEntry (:doc |)
@@ -1034,9 +1079,10 @@
           :code $ quote $ defn comp-mums ()
             let
                 points $ fibo-grid-range 400
-              comp-curves $ {} (:shader wgsl-mums)
-                :curves $ -> points $ map
-                  fn (p)
+              comp-curves $ {}
+                :shader $ lagopus.alias/opt $ js-value:from wgsl-mums
+                :curves $ lagopus.alias/opt $ -> points
+                  map $ fn (p)
                     let
                         v $ v-scale p $ * 2
                           pow
@@ -1048,11 +1094,9 @@
                         path $ roll-curve v
                           v-normalize $ v-cross (v3 0 1 0) v
                           / 0.03 $ pow (v-length v) 2
-                      ; js/console.log path
-                      -> path $ map $ fn (p2)
-                        {} (:position p2) (:width 2)
+                      -> path $ map $ fn (p2) (app.state/curve-point p2 2)
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi)
         'roll-curve $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn roll-curve (v0 axis0 delta)
             let
@@ -1112,6 +1156,9 @@
                           {}
                             :class-name $ str-spaced style-tab css/font-fancy!
                             :on-click $ fn (e d!)
+                              hint-fn $ Fn respo.schema/RespoEvent
+                                Fn Op $ -> Unit
+                                -> Unit
                               d! $ Op :tab pair
                             :style $ if (= tab t)
                               {} $ :color :white
@@ -1188,9 +1235,10 @@
                 lines $ -> large-frame $ mapcat
                   fn (x)
                     map small-frame $ fn (y) ([] x y)
-              comp-curves $ {} (:shader wgsl-petal-wireframe)
-                :curves $ -> lines $ map
-                  fn (pair)
+              comp-curves $ {}
+                :shader $ lagopus.alias/opt $ js-value:from wgsl-petal-wireframe
+                :curves $ lagopus.alias/opt $ -> lines
+                  map $ fn (pair)
                     let
                         from $ .unwrap $ nth pair 0
                         to $ .unwrap $ nth pair 1
@@ -1208,10 +1256,9 @@
                                 , y z
                             , 180
                           , 16 $ v3 0 -0.0016 0
-                      map points $ fn (p)
-                        {} (:position p) (:width 1.)
+                      map points $ fn (p) (app.state/curve-point p 1.)
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi)
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.patels
           :require
@@ -1226,32 +1273,36 @@
       :defs $ {}
         'comp-prime-pyramid $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-prime-pyramid ()
-            comp-polylines-marked $ {} (:shader wgsl-prime-walk)
-              :writer $ fn (write!)
+            comp-polylines-marked $ {}
+              :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-prime-walk
+              :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
                 hint-fn $ Fn
-                  Fn app.state/MarkedPoint $ -> Unit
+                  Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   -> Unit
                 prime-pyramid (v3 0 0 0) primes write! 8 0 0
                 , &unit
-              :get-params $ fn () $ shader-params
-                * 0.8 $ - (now-ms) start-time 8000
-                , 0 0 0
+              :get-params $ lagopus.comp.curves/marked-polyline-opt $ js-value:from
+                fn () $ shader-params
+                  * 0.8 $ - (now-ms) start-time 8000
+                  , 0 0 0
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io :state)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi :state)
         'comp-prime-walk $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-prime-walk ()
-            comp-polylines-marked $ {} (:shader wgsl-prime-walk)
-              :writer $ fn (write!)
+            comp-polylines-marked $ {}
+              :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-prime-walk
+              :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
                 hint-fn $ Fn
-                  Fn app.state/MarkedPoint $ -> Unit
+                  Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   -> Unit
                 prime-walk (v3 0 0 0) primes write! 8 0 0
                 , &unit
-              :get-params $ fn () $ shader-params
-                * 0.4 $ - (now-ms) start-time 8000
-                , 0 0 0
+              :get-params $ lagopus.comp.curves/marked-polyline-opt $ js-value:from
+                fn () $ shader-params
+                  * 0.4 $ - (now-ms) start-time 8000
+                  , 0 0 0
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io :state)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi :state)
         'cube-middle-moves $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def cube-middle-moves
             [] (v3 1 0 0) (v3 0 1 0) (v3 0 0 -1) (v3 1 0 0) (v3 0 -1 0) (v3 0 0 -1) (v3 -1 0 0) (v3 0 -1 0) (v3 0 0 1) (v3 -1 0 0) (v3 0 1 0) (v3 0 0 1)
@@ -1259,7 +1310,7 @@
           :schema $ quote $ List quaternion.vector/V3
         'load-primes $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defmacro load-primes ()
-            &data-to-code $ parse-cirru-edn $ read-file |./primes.cirru
+            &data-to-code $ parse-cirru-edn-as (read-file |./primes.cirru) (List Number)
           :examples $ []
           :schema $ quote $ Macro
             -> $ Expr $ List Number
@@ -1290,12 +1341,12 @@
                     len $ - p0 prev
                     move $ v-scale move-direction $ * len 10
                     next $ &v+ base move
-                  write! $ app.state/MarkedPoint :vertex base width prev
+                  write! $ lagopus.comp.curves/AxisStrokePoint :vertex base width prev
                   recur next ps write! width (inc step) p0
               (:none) :ok
           :examples $ []
           :schema $ quote $ Fn quaternion.vector/V3 (List Number)
-            Fn app.state/MarkedPoint $ -> Unit
+            Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
             , Number Number Number (-> Tag)
         'prime-walk $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn prime-walk (base primes write! width step prev)
@@ -1306,27 +1357,27 @@
                     len $ - p0 prev
                     move $ v-scale move-direction $ * len 10
                     next $ &v+ base move
-                  write! $ app.state/MarkedPoint :vertex base width prev
+                  write! $ lagopus.comp.curves/AxisStrokePoint :vertex base width prev
                   recur next ps write! width (inc step) p0
               (:none) :ok
           :examples $ []
           :schema $ quote $ Fn quaternion.vector/V3 (List Number)
-            Fn app.state/MarkedPoint $ -> Unit
+            Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
             , Number Number Number (-> Tag)
           :tests $ [] $ %{} 'TestEntry (:name |prime-path-writers)
             :code $ quote $ do
               assert= :ok $ prime-walk (quaternion.vector/v3 0 0 0) ([] 2)
                 fn (record)
-                  hint-fn $ Fn app.state/MarkedPoint $ -> Unit
+                  hint-fn $ Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   assert=
-                    app.state/MarkedPoint :vertex (quaternion.vector/v3 0 0 0) 1 0
+                    lagopus.comp.curves/AxisStrokePoint :vertex (quaternion.vector/v3 0 0 0) 1 0
                     , record
                 , 1 0 0
               assert= :ok $ prime-pyramid (quaternion.vector/v3 0 0 0) ([] 2)
                 fn (record)
-                  hint-fn $ Fn app.state/MarkedPoint $ -> Unit
+                  hint-fn $ Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   assert=
-                    app.state/MarkedPoint :vertex (quaternion.vector/v3 0 0 0) 1 0
+                    lagopus.comp.curves/AxisStrokePoint :vertex (quaternion.vector/v3 0 0 0) 1 0
                     , record
                 , 1 0 0
             :tags $ #{} :unit
@@ -1364,28 +1415,26 @@
       :defs $ {}
         'comp-quaternion-fold $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-quaternion-fold ()
-            let () $ with-cpu-time $ object-writer
-              {} (:topology :line-strip) (:shader wgsl-quaternion-fold)
-                :attrs-list $ [] $ : float32x3 :position
-                :writer $ fn (write!)
-                  hint-fn $ Fn
-                    Fn (List app.state/PositionVertex) (-> Unit)
-                    -> Unit
-                  ; fold-line4 19 (quaternion 0 0 0 0) (quaternion 0 100 0 0) (quaternion 0 20 0 22) (quaternion 16 20 0 23) (quaternion 16 20 0 27) (quaternion 0 20 0 28)
-                    q-inverse $ quaternion 0 0 0 50
-                    , 0.0027 write!
-                  ; fold-line4 12 (quaternion 0 0 0 0) (quaternion 200 0 0 0) (quaternion 0 20 0 25) (quaternion 5 20 10 25) (quaternion 5 20 10 15) (quaternion 0 20 0 15)
-                    q-inverse $ quaternion 0 0 0 50
-                    , 0.1 write!
-                  ; fold-line3 12 (quaternion 0 0 0 0) (quaternion 100 0 0 0) (quaternion 22.5 0 0 25) (quaternion 22.5 12.5 12.5 25) (quaternion 22.5 0 0 25)
-                    q-inverse $ quaternion 0 0 0 50
-                    , 0.008 write!
-                  fold-line4 8 (quaternion 0 0 0 0) (quaternion 200 0 0 0) (quaternion 0 0 0 25) (quaternion 10 10 10 25) (quaternion 10 10 -10 25) (quaternion 0 0 0 25)
-                    q-inverse $ quaternion 0 0 0 50
-                    , 0.1 write!
-                  , &unit
+            let () $ with-cpu-time $ lagopus.alias/object-writer-with
+              {}
+                :topology $ lagopus.alias/opt :line-strip
+                :shader $ lagopus.alias/opt $ js-value:from wgsl-quaternion-fold
+                :attrs-list $ lagopus.alias/opt $ [] (lagopus.alias/AttrShorthand :float32x3 :position)
+              fn (write!)
+                hint-fn $ Fn
+                  Fn (List app.state/PositionVertex) (-> Unit)
+                  -> Unit
+                fold-line4 8 (quaternion 0 0 0 0) (quaternion 200 0 0 0) (quaternion 0 0 0 25) (quaternion 10 10 10 25) (quaternion 10 10 -10 25) (quaternion 0 0 0 25)
+                  q-inverse $ quaternion 0 0 0 50
+                  , 0.1 write!
+                , &unit
+              fn (record _idx)
+                hint-fn $ Fn app.state/PositionVertex Number $ -> lagopus.alias/VertexAttribute
+                match record $
+                  :vertex pos
+                  , pos
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi)
         'fold-line3 $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn fold-line3
             level base v a b c full' minimal-seg write!
@@ -1480,14 +1529,14 @@
                 p5 $ v3 0.54 0.01 0
                 level 6
                 target $ v3 1000 0 0
-              comp-polylines $ {} (; :shader wgsl-flower-ball)
-                :writer $ fn (write!)
+              comp-polylines $ {} $ :writer
+                lagopus.comp.curves/polyline-opt $ fn (write!)
                   hint-fn $ Fn
-                    Fn (List app.state/LineItem) (-> Unit)
+                    Fn lagopus.comp.curves/PolylineChunk $ -> Unit
                     -> Unit
                   write! $ []
-                    app.state/LinePoint :vertex (v3 0 0 0) 4
-                    app.state/LinePoint :vertex target 4
+                    lagopus.comp.curves/PolylinePoint :vertex (v3 0 0 0) 4
+                    lagopus.comp.curves/PolylinePoint :vertex target 4
                     , break-mark
                   fold-fractal (v3 0 0 0) target (v3 0 0 1) p1 p2 p3 p4 p5 level write!
                   , &unit
@@ -1547,10 +1596,10 @@
                           &v- (middle point5 target) m
                         , right
                     fold-fractal point4 target right6 p1 p2 p3 p4 p5 (dec level) write!
-                write! $ [] (app.state/LinePoint :vertex base w) (app.state/LinePoint :vertex point1 w) (app.state/LinePoint :vertex point2 w) (app.state/LinePoint :vertex point3 w) (app.state/LinePoint :vertex point4 w) (app.state/LinePoint :vertex point5 w) (app.state/LinePoint :vertex target w) break-mark
+                write! $ [] (lagopus.comp.curves/PolylinePoint :vertex base w) (lagopus.comp.curves/PolylinePoint :vertex point1 w) (lagopus.comp.curves/PolylinePoint :vertex point2 w) (lagopus.comp.curves/PolylinePoint :vertex point3 w) (lagopus.comp.curves/PolylinePoint :vertex point4 w) (lagopus.comp.curves/PolylinePoint :vertex point5 w) (lagopus.comp.curves/PolylinePoint :vertex target w) break-mark
           :examples $ []
           :schema $ quote $ Fn quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 Number
-            Fn (List app.state/LineItem) (-> Unit)
+            Fn lagopus.comp.curves/PolylineChunk $ -> Unit
             -> Unit
             :features :io
         'middle $ %{} 'CodeEntry (:doc |)
@@ -1599,8 +1648,12 @@
                         a1 $ v-normalize a
                         c1 $ v-normalize c
                       Placement :x a1 :y c1 :p p :size $ pow (random-scaled d-size) 2
-              comp-polylines-marked $ {} (:shader wgsl-snowing)
-                :writer $ fn (write!)
+              comp-polylines-marked $ {}
+                :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-snowing
+                :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
+                  hint-fn $ Fn
+                    Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                    -> Unit
                   each
                     range $ .len placements
                     fn (idx)
@@ -1625,16 +1678,17 @@
                               from $ .unwrap $ get path :from
                               to $ .unwrap $ get path :to
                             write! $ []
-                              :: :vertex (project-point x y size from) 0.4 idx
-                              :: :vertex (project-point x y size to) 0.4 idx
+                              lagopus.comp.curves/AxisStrokePoint :vertex (project-point x y size from) 0.4 idx
+                              lagopus.comp.curves/AxisStrokePoint :vertex (project-point x y size to) 0.4 idx
                               , break-mark
                             , &unit
                   , &unit
-                :get-params $ fn () $ time-params
-                  &* 0.08 $ - (performance-now) start-time
-                :compute-options $ particle-options item-count
+                :get-params $ lagopus.comp.curves/marked-polyline-opt $ js-value:from
+                  fn () $ time-params $ &* 0.08
+                    - (performance-now) start-time
+                :compute-options $ lagopus.comp.curves/marked-polyline-opt $ js-value:from (particle-options item-count)
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io :state)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi :state)
         'particle-options $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn particle-options (item-count)
             let
@@ -1855,10 +1909,11 @@
       :defs $ {}
         'comp-split-triangles $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-split-triangles ()
-            comp-polylines-marked $ {} (:shader wgsl-split-triangles)
-              :writer $ fn (write!)
+            comp-polylines-marked $ {}
+              :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-split-triangles
+              :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
                 hint-fn $ Fn
-                  Fn (List app.state/MarkedItem) (-> Unit)
+                  Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   -> Unit
                 let
                     s 1
@@ -1870,7 +1925,7 @@
                     , 0 true write!
                 , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io :state)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi :state)
         'split-triangles $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn split-triangles (p1 p2 p3 p4 level root? write!)
             let
@@ -1878,7 +1933,7 @@
                 p5 $ v-scale (v+ p1 p2 p3 p4) 0.25
                 max-level 5
               if (>= level max-level)
-                write! $ [] (app.state/MarkedPoint :vertex p1 w level) (app.state/MarkedPoint :vertex p5 w level) (app.state/MarkedPoint :vertex p2 w level) break-mark (app.state/MarkedPoint :vertex p3 w level) (app.state/MarkedPoint :vertex p5 w level) (app.state/MarkedPoint :vertex p4 w level) break-mark
+                write! $ [] (lagopus.comp.curves/AxisStrokePoint :vertex p1 w level) (lagopus.comp.curves/AxisStrokePoint :vertex p5 w level) (lagopus.comp.curves/AxisStrokePoint :vertex p2 w level) break-mark (lagopus.comp.curves/AxisStrokePoint :vertex p3 w level) (lagopus.comp.curves/AxisStrokePoint :vertex p5 w level) (lagopus.comp.curves/AxisStrokePoint :vertex p4 w level) break-mark
               when (< level max-level)
                 split-triangles p1 p2 p3 p5 (inc level) false write!
                 split-triangles p1 p2 p4 p5 (inc level) false write!
@@ -1887,7 +1942,7 @@
             , &unit
           :examples $ []
           :schema $ quote $ Fn quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 Number Bool
-            Fn (List app.state/MarkedItem) (-> Unit)
+            Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
             -> Unit
       :ns $ %{} 'NsEntry (:doc |)
         :code $ quote $ ns app.comp.split-triangles
@@ -1903,9 +1958,9 @@
       :defs $ {}
         'build-sierpinski-triangles $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn build-sierpinski-triangles (p1 p2 p3 p4 level w dup? write!)
-            write! $ if dup?
-              [] (app.state/LinePoint :vertex p2 w) (app.state/LinePoint :vertex p3 w) (app.state/LinePoint :vertex p4 w) (app.state/LinePoint :vertex p2 w) break-mark
-              [] (app.state/LinePoint :vertex p1 w) (app.state/LinePoint :vertex p2 w) (app.state/LinePoint :vertex p3 w) (app.state/LinePoint :vertex p4 w) (app.state/LinePoint :vertex p2 w) break-mark (app.state/LinePoint :vertex p4 w) (app.state/LinePoint :vertex p1 w) (app.state/LinePoint :vertex p3 w) break-mark
+            if dup?
+              write! $ [] (lagopus.comp.curves/PolylinePoint :vertex p2 w) (lagopus.comp.curves/PolylinePoint :vertex p3 w) (lagopus.comp.curves/PolylinePoint :vertex p4 w) (lagopus.comp.curves/PolylinePoint :vertex p2 w) break-mark
+              write! $ [] (lagopus.comp.curves/PolylinePoint :vertex p1 w) (lagopus.comp.curves/PolylinePoint :vertex p2 w) (lagopus.comp.curves/PolylinePoint :vertex p3 w) (lagopus.comp.curves/PolylinePoint :vertex p4 w) (lagopus.comp.curves/PolylinePoint :vertex p2 w) break-mark (lagopus.comp.curves/PolylinePoint :vertex p4 w) (lagopus.comp.curves/PolylinePoint :vertex p1 w) (lagopus.comp.curves/PolylinePoint :vertex p3 w) break-mark
             if (&> level 0)
               let
                   p1-2 $ v-scale (&v+ p1 p2) 0.5
@@ -1927,23 +1982,23 @@
                 build-sierpinski-triangles p2 p1-2 p2-3 p2-4 (dec level) w true write!
                 build-sierpinski-triangles p3 p1-3 p2-3 p3-4 (dec level) w true write!
                 build-sierpinski-triangles p4 p1-4 p2-4 p3-4 (dec level) w true write!
-                ; build-sierpinski-triangles p-01 p-02 p-03 p-04 (dec level) w false write!
             , &unit
           :examples $ []
           :schema $ quote $ Fn quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 Number Number Bool
-            Fn (List app.state/LineItem) (-> Unit)
+            Fn lagopus.comp.curves/PolylineChunk $ -> Unit
             -> Unit
         'comp-triangles $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn comp-triangles ()
-            comp-polylines $ {} (:shader wgsl-triangles)
-              :writer $ fn (write!)
+            comp-polylines $ {}
+              :shader $ lagopus.comp.curves/polyline-opt $ js-value:from wgsl-triangles
+              :writer $ lagopus.comp.curves/polyline-opt $ fn (write!)
                 hint-fn $ Fn
-                  Fn (List app.state/LineItem) (-> Unit)
+                  Fn lagopus.comp.curves/PolylineChunk $ -> Unit
                   -> Unit
                 build-sierpinski-triangles (v3 1000 0 0) (v3 -500 0 -800) (v3 -500 0 800) (v3 0 1200 0) 10 0.1 false write!
                 , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> JsObject) (:features :io :state)
+          :schema $ quote $ Fn (-> JsObject) (:features :io :js-ffi :state)
         'third $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def third (&/ 1 3)
           :examples $ []
@@ -1961,6 +2016,13 @@
             app.util :refer $ random-number
     'app.config $ %{} 'FileEntry
       :defs $ {}
+        'IsMobileResult $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ deftrait IsMobileResult
+            .any $ Fn Self $ -> Bool
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} $ :any |any
+          :schema $ quote Trait
         'bloom? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def bloom?
             = |true $ .unwrap-or (get-env |bloom) |false
@@ -1968,7 +2030,10 @@
           :schema $ quote Bool
         'detect-mobile? $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn detect-mobile? ()
-            expect-bool |ismobile.any $ .-any $ ismobile js/window.navigator
+            let
+                call-ismobile $ js-cast ismobile $ Fn (JsNullish JsObject) (-> IsMobileResult) (:features :js-ffi)
+                result $ call-ismobile js/window.navigator
+              expect-bool |ismobile.any $ .-any result
           :examples $ []
           :schema $ quote $ Fn (-> Bool) (:features :js-ffi)
         'dev? $ %{} 'CodeEntry (:doc |)
@@ -2006,10 +2071,17 @@
         '*store $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defref *store
             Store :states (empty-tree) :tab
-              turn-tag $ .unwrap-or (get-env |tab) |concentric
+              to-tag $ .unwrap-or (get-env |tab) |concentric
               , :theme :dark :show-tabs? true :show-controls? true
           :examples $ []
           :schema $ quote $ Ref Store
+        'RemoteActionHost $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ deftrait RemoteActionHost
+            .button $ Fn Self $ -> String
+          :examples $ []
+          :ffi $ {} (:backend :js) (:kind :external-object) (:target :browser)
+            :names $ {} $ :button |button
+          :schema $ quote Trait
         'canvas $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def canvas
             .unwrap $ query-selector |canvas
@@ -2021,10 +2093,11 @@
             let
                 store @*store
                 next-store $ updater store op
-              if (not= next-store store) (reset! *store next-store)
+              if (not= next-store store)
+                do (reset! *store next-store) (render-app!)
             , &unit
           :examples $ []
-          :schema $ quote $ Fn Op (-> Unit) (:features :state)
+          :schema $ quote $ Fn Op (-> Unit) (:features :io :js-ffi :state)
         'log-op! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn log-op! (op) (js/console.log op) &unit
           :examples $ []
@@ -2032,38 +2105,57 @@
           :schema $ quote $ Fn Op (-> Unit) (:features :js-ffi)
         'loop-paint! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn loop-paint! ()
-            request-animation-frame! $ fn (_timestamp) (paintLagopusTree) (loop-paint!) &unit
+            let
+                paint! $ js-cast paintLagopusTree $ Fn (-> Unit) (:features :js-ffi)
+              request-animation-frame! $ fn (_timestamp)
+                hint-fn $ Fn Number (-> Unit) (:features :js-ffi)
+                paint!
+                loop-paint!
+                , &unit
           :examples $ []
-          :schema $ quote $ Fn (-> Number)
+          :schema $ quote $ Fn (-> Number) (:features :js-ffi)
         'main! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn main! () (hint-fn Async)
-            if
-              and bloom? $ not mobile?
-              enableBloom
-            if dev? $ calcit.js/load-console-formatter!
-            calcit.js/js-await $ initializeContext
-            initializeCanvasTextures
-            ; reset-clear-color! $ either bg-color $ :: :rgba 0.04 0 0.1 0.98
-            render-app!
-            ; renderControl
-            startControlLoop 10 onControlEvent
-            registerShaderResult handle-compilation
-            calcit.js/set! js/window.onresize $ fn (e) (resetCanvasSize canvas) (initializeCanvasTextures) (; paintLagopusTree)
-            resetCanvasSize canvas
-            add-watch! *store :change $ fn (next store) (render-app!) (; paintLagopusTree)
-            setupMouseEvents canvas
-            if remote-control? $ setupRemoteControl $ fn (action)
-              let
-                  button $ .-button action
-                if (&= button |toggle)
-                  dispatch! $ Op :toggle
-                  if (&= button |switch)
-                    dispatch! $ Op :switch
-                    js/console.warn "|Unknown Action" action
-                , &unit
-            loop-paint!
-            loadGamepadControl
-            ; paintLagopusTree
+            let
+                enable-bloom! $ js-cast enableBloom $ Fn (-> Unit) (:features :js-ffi)
+                init-context! $ js-cast initializeContext $ Fn (-> JsObject) (:features :js-ffi)
+                init-textures! $ js-cast initializeCanvasTextures $ Fn (-> Unit) (:features :js-ffi)
+                start-control! $ js-cast startControlLoop $ Fn Number JsValue (-> Unit) (:features :js-ffi)
+                register-shader! $ js-cast registerShaderResult $ Fn JsValue (-> Unit) (:features :js-ffi)
+                reset-canvas! $ js-cast resetCanvasSize $ Fn js-ffi.browser/DomElementHost (-> Unit) (:features :js-ffi)
+                setup-mouse! $ js-cast setupMouseEvents $ Fn js-ffi.browser/DomElementHost (-> Unit) (:features :js-ffi)
+                setup-remote! $ js-cast setupRemoteControl $ Fn
+                  Fn RemoteActionHost (-> Unit) (:features :io :js-ffi :state)
+                  -> Unit
+                  :features :js-ffi
+                load-gamepad! $ js-cast loadGamepadControl $ Fn (-> Unit) (:features :js-ffi)
+              if
+                and bloom? $ not mobile?
+                enable-bloom!
+              if dev? $ calcit.js/load-console-formatter!
+              calcit.js/js-await $ init-context!
+              init-textures!
+              render-app!
+              start-control! 10 $ js-value:from onControlEvent
+              register-shader! $ js-value:from handle-compilation
+              calcit.js/set! js/window.onresize $ fn (_e)
+                hint-fn $ Fn JsObject (-> Unit) (:features :js-ffi)
+                reset-canvas! canvas
+                init-textures!
+              reset-canvas! canvas
+              setup-mouse! canvas
+              if remote-control? $ setup-remote! $ fn (action)
+                hint-fn $ Fn RemoteActionHost (-> Unit) (:features :io :js-ffi :state)
+                let
+                    button $ js-ffi.contract/expect-string |remote.button $ .-button action
+                  if (&= button |toggle)
+                    dispatch! $ Op :toggle
+                    if (&= button |switch)
+                      dispatch! $ Op :switch
+                      js/console.warn "|Unknown Action" action
+                  , &unit
+              loop-paint!
+              load-gamepad!
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -2075,11 +2167,11 @@
         'reload! $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn reload! ()
             if (js-nullish? build-errors)
-              do (render-app!) (clear-cache!) (remove-watch! *store :change)
-                add-watch! *store :change $ fn (next store) (render-app!)
-                println |Reloaded.
-                hud! |ok~ |OK
-              hud! |error build-errors
+              do (clear-cache!) (render-app!) (println |Reloaded.)
+                (js-cast hud! (Fn String String (-> Unit) (:features :js-ffi)))
+                  , |ok~ |OK
+              (js-cast hud! (Fn String (JsNullish JsObject) (-> Unit) (:features :js-ffi)))
+                , |error build-errors
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io :js-ffi :state)
@@ -2091,8 +2183,9 @@
                 nav $ assert-type
                   respo.memo/with-memo-frame $ fn () $ respo.memo/memo-comp-by :header comp-nav store
                   , respo.schema/Component
+                render-tree! $ js-cast renderLagopusTree $ Fn JsObject JsValue (-> Unit) (:features :js-ffi)
               reset-clear-color! $ .unwrap-or bg-color $ theme-color (:theme store)
-              renderLagopusTree tree dispatch!
+              render-tree! tree $ js-value:from dispatch!
               render! mount-target nav $ fn (op) (dispatch! op)
               , &unit
           :examples $ []
@@ -2222,6 +2315,12 @@
             StateCursor :cursor cursor :data $ state-at tree cursor
           :examples $ []
           :schema $ quote $ Fn StateTree (List Tag) (-> StateCursor)
+        'curve-point $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn curve-point (p w)
+            {} (:position p) (:width w)
+          :examples $ []
+          :schema $ quote $ Fn quaternion.vector/V3 Number
+            -> $ Map Tag lagopus.alias/OptionValue
         'empty-tree $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn empty-tree ()
             StateTree :data None :branches $ {}
