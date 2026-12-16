@@ -1,10 +1,10 @@
 
 {}
-  :calcit-version |0.61.0
-  :version |0.0.10
+  :calcit-version |0.64.2
+  :version |0.0.11
   :dependencies $ {}
-    |calcit-lang/quaternion |0.2.33
-    |WebGPU-Art/lagopus |0.5.24
-    |Respo/respo.calcit |0.20.7
-    |Respo/respo-ui.calcit |0.16.12
-    |calcit-lang/js-ffi |0.2.34
+    |calcit-lang/quaternion |0.2.44
+    |WebGPU-Art/lagopus |0.5.32
+    |Respo/respo.calcit |0.20.17
+    |Respo/respo-ui.calcit |0.16.19
+    |calcit-lang/js-ffi |0.2.48
