@@ -1428,7 +1428,6 @@
                   , 0.1 write!
                 , &unit
               fn (record _idx)
-                fn-type $ Fn app.state/PositionVertex Number $ -> lagopus.alias/VertexAttribute
                 match record $
                   :vertex pos
                   , pos
