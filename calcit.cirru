@@ -19,7 +19,7 @@
                 comp-polylines-marked $ {}
                   :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from concentric-shader
                   :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                    hint-fn $ Fn
+                    fn-type $ Fn
                       Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                       -> Unit
                     -> 60 range $ each $ fn (hi)
@@ -49,7 +49,7 @@
                 comp-polylines-marked $ {}
                   :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from sedimentary-shader
                   :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                    hint-fn $ Fn
+                    fn-type $ Fn
                       Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                       -> Unit
                     -> 4000 range $ each $ fn (hi)
@@ -171,7 +171,7 @@
             comp-polylines-marked $ {}
               :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-tree-1
               :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                hint-fn $ Fn
+                fn-type $ Fn
                   Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   -> Unit
                 let
@@ -212,7 +212,7 @@
                 comp-polylines-marked $ {}
                   :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-tree-2-strip
                   :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                    hint-fn $ Fn
+                    fn-type $ Fn
                       Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                       -> Unit
                     let
@@ -289,7 +289,7 @@
                 comp-polylines-marked $ {}
                   :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-tree-2-strip
                   :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                    hint-fn $ Fn
+                    fn-type $ Fn
                       Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                       -> Unit
                     let
@@ -322,7 +322,7 @@
                 comp-polylines-marked $ {}
                   :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-tree-3-strip
                   :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                    hint-fn $ Fn
+                    fn-type $ Fn
                       Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                       -> Unit
                     -> 28 range $ each $ fn (hi)
@@ -567,7 +567,7 @@
             :code $ quote $ branch-next
               Cube :cube (quaternion.vector/v3 0 0 0) (quaternion.vector/v3 1 0 0) (quaternion.vector/v3 1 0 -1) (quaternion.vector/v3 0 0 -1) (quaternion.vector/v3 0 1 0) (quaternion.vector/v3 1 1 0) (quaternion.vector/v3 1 1 -1) (quaternion.vector/v3 0 1 -1)
               fn (chunk)
-                hint-fn $ Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                fn-type $ Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                 match chunk
                   (List records)
                     do
@@ -580,7 +580,7 @@
           :code $ quote $ defn comp-cubes-tree ()
             comp-polylines-marked $ {} $ :writer
               lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                hint-fn $ Fn
+                fn-type $ Fn
                   Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   -> Unit
                 let
@@ -697,7 +697,7 @@
               comp-polylines-marked $ {}
                 :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-fireworks
                 :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                  hint-fn $ Fn
+                  fn-type $ Fn
                     Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                     -> Unit
                   loop
@@ -786,7 +786,7 @@
               comp-polylines $ {}
                 :shader $ lagopus.comp.curves/polyline-opt $ js-value:from wgsl-flower-ball
                 :writer $ lagopus.comp.curves/polyline-opt $ fn (write!)
-                  hint-fn $ Fn
+                  fn-type $ Fn
                     Fn lagopus.comp.curves/PolylineChunk $ -> Unit
                     -> Unit
                   ->
@@ -908,7 +908,7 @@
                   :attrs-list $ lagopus.alias/opt $ [] (lagopus.alias/AttrShorthand :float32x2 :position)
                   :data $ lagopus.alias/opt $ build-01-grid 80 6
                   :get-params $ lagopus.alias/opt $ fn ()
-                    hint-fn $ Fn (-> JsValue) (:features :js-ffi)
+                    fn-type $ Fn (-> JsValue) (:features :js-ffi)
                     js-value:from $ shader-params tau 0 0 0
                 comp-slider
                   {}
@@ -916,7 +916,7 @@
                     :size 12
                     :color $ [] 0.7 0.6 0.5 1.0
                   fn (delta d!)
-                    hint-fn $ Fn quaternion.complex/Complex
+                    fn-type $ Fn quaternion.complex/Complex
                       Fn Op $ -> Unit
                       -> Unit
                     match delta $
@@ -971,7 +971,7 @@
                     {} (:position base)
                       :color $ [] 1.6 0.6 1.0 1.0
                     fn (move d!)
-                      hint-fn $ Fn quaternion.vector/V3
+                      fn-type $ Fn quaternion.vector/V3
                         Fn Op $ -> Unit
                         -> Unit
                       d! $ Op :state cursor $ LocalState :hopf-base move
@@ -979,7 +979,7 @@
                 comp-polylines-marked $ {}
                   :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-hopf
                   :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                    hint-fn $ Fn
+                    fn-type $ Fn
                       Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                       -> Unit
                     -> (range 16)
@@ -1110,7 +1110,7 @@
                   v v0
                   axis axis0
                   s 0
-                hint-fn $ Fn (List quaternion.vector/V3) quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 Number $ -> (List quaternion.vector/V3)
+                fn-type $ Fn (List quaternion.vector/V3) quaternion.vector/V3 quaternion.vector/V3 quaternion.vector/V3 Number $ -> (List quaternion.vector/V3)
                 if (&>= s steps) (conj acc position)
                   let
                       v-next $ rotate-3d (v3 0 0 0) axis
@@ -1156,7 +1156,7 @@
                           {}
                             :class-name $ str-spaced style-tab css/font-fancy!
                             :on-click $ fn (e d!)
-                              hint-fn $ Fn respo.schema/RespoEvent
+                              fn-type $ Fn respo.schema/RespoEvent
                                 Fn Op $ -> Unit
                                 -> Unit
                               d! $ Op :tab pair
@@ -1276,7 +1276,7 @@
             comp-polylines-marked $ {}
               :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-prime-walk
               :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                hint-fn $ Fn
+                fn-type $ Fn
                   Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   -> Unit
                 prime-pyramid (v3 0 0 0) primes write! 8 0 0
@@ -1292,7 +1292,7 @@
             comp-polylines-marked $ {}
               :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-prime-walk
               :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                hint-fn $ Fn
+                fn-type $ Fn
                   Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   -> Unit
                 prime-walk (v3 0 0 0) primes write! 8 0 0
@@ -1367,14 +1367,14 @@
             :code $ quote $ do
               assert= :ok $ prime-walk (quaternion.vector/v3 0 0 0) ([] 2)
                 fn (record)
-                  hint-fn $ Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                  fn-type $ Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   assert=
                     lagopus.comp.curves/AxisStrokePoint :vertex (quaternion.vector/v3 0 0 0) 1 0
                     , record
                 , 1 0 0
               assert= :ok $ prime-pyramid (quaternion.vector/v3 0 0 0) ([] 2)
                 fn (record)
-                  hint-fn $ Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
+                  fn-type $ Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   assert=
                     lagopus.comp.curves/AxisStrokePoint :vertex (quaternion.vector/v3 0 0 0) 1 0
                     , record
@@ -1420,7 +1420,7 @@
                 :shader $ lagopus.alias/opt $ js-value:from wgsl-quaternion-fold
                 :attrs-list $ lagopus.alias/opt $ [] (lagopus.alias/AttrShorthand :float32x3 :position)
               fn (write!)
-                hint-fn $ Fn
+                fn-type $ Fn
                   Fn (List app.state/PositionVertex) (-> Unit)
                   -> Unit
                 fold-line4 8 (quaternion 0 0 0 0) (quaternion 200 0 0 0) (quaternion 0 0 0 25) (quaternion 10 10 10 25) (quaternion 10 10 -10 25) (quaternion 0 0 0 25)
@@ -1428,7 +1428,7 @@
                   , 0.1 write!
                 , &unit
               fn (record _idx)
-                hint-fn $ Fn app.state/PositionVertex Number $ -> lagopus.alias/VertexAttribute
+                fn-type $ Fn app.state/PositionVertex Number $ -> lagopus.alias/VertexAttribute
                 match record $
                   :vertex pos
                   , pos
@@ -1530,7 +1530,7 @@
                 target $ v3 1000 0 0
               comp-polylines $ {} $ :writer
                 lagopus.comp.curves/polyline-opt $ fn (write!)
-                  hint-fn $ Fn
+                  fn-type $ Fn
                     Fn lagopus.comp.curves/PolylineChunk $ -> Unit
                     -> Unit
                   write! $ []
@@ -1650,7 +1650,7 @@
               comp-polylines-marked $ {}
                 :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-snowing
                 :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                  hint-fn $ Fn
+                  fn-type $ Fn
                     Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                     -> Unit
                   each
@@ -1911,7 +1911,7 @@
             comp-polylines-marked $ {}
               :shader $ lagopus.comp.curves/marked-polyline-opt $ js-value:from wgsl-split-triangles
               :writer $ lagopus.comp.curves/marked-polyline-opt $ fn (write!)
-                hint-fn $ Fn
+                fn-type $ Fn
                   Fn lagopus.comp.curves/MarkedPolylineChunk $ -> Unit
                   -> Unit
                 let
@@ -1991,7 +1991,7 @@
             comp-polylines $ {}
               :shader $ lagopus.comp.curves/polyline-opt $ js-value:from wgsl-triangles
               :writer $ lagopus.comp.curves/polyline-opt $ fn (write!)
-                hint-fn $ Fn
+                fn-type $ Fn
                   Fn lagopus.comp.curves/PolylineChunk $ -> Unit
                   -> Unit
                 build-sierpinski-triangles (v3 1000 0 0) (v3 -500 0 -800) (v3 -500 0 800) (v3 0 1200 0) 10 0.1 false write!
@@ -2108,14 +2108,14 @@
             let
                 paint! $ js-cast paintLagopusTree $ Fn (-> Unit) (:features :js-ffi)
               request-animation-frame! $ fn (_timestamp)
-                hint-fn $ Fn Number (-> Unit) (:features :js-ffi)
+                fn-type $ Fn Number (-> Unit) (:features :js-ffi)
                 paint!
                 loop-paint!
                 , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Number) (:features :js-ffi)
         'main! $ %{} 'CodeEntry (:doc |)
-          :code $ quote $ defn main! () (hint-fn Async)
+          :code $ quote $ defn main! () (fn-type Async)
             let
                 enable-bloom! $ js-cast enableBloom $ Fn (-> Unit) (:features :js-ffi)
                 init-context! $ js-cast initializeContext $ Fn (-> JsObject) (:features :js-ffi)
@@ -2139,13 +2139,13 @@
               start-control! 10 $ js-value:from onControlEvent
               register-shader! $ js-value:from handle-compilation
               calcit.js/set! js/window.onresize $ fn (_e)
-                hint-fn $ Fn JsObject (-> Unit) (:features :js-ffi)
+                fn-type $ Fn JsObject (-> Unit) (:features :js-ffi)
                 reset-canvas! canvas
                 init-textures!
               reset-canvas! canvas
               setup-mouse! canvas
               if remote-control? $ setup-remote! $ fn (action)
-                hint-fn $ Fn RemoteActionHost (-> Unit) (:features :io :js-ffi :state)
+                fn-type $ Fn RemoteActionHost (-> Unit) (:features :io :js-ffi :state)
                 let
                     button $ js-ffi.contract/expect-string |remote.button $ .-button action
                   if (&= button |toggle)
