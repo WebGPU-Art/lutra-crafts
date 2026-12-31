@@ -3,8 +3,7 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |app
   :entries $ {} $ :default
-    {} (:description |) (:init-fn 'app.main/main!) (:mode :js) (:reload-fn 'app.main/reload!) (:target :browser)
-      :feature-policy $ {}
+    {} (:init-fn 'app.main/main!) (:reload-fn 'app.main/reload!) (:target :browser)
       :modules $ [] |quaternion/ |lagopus/ |respo.calcit/ |respo-ui.calcit/ |js-ffi/
       :type-slots $ {} $ :dispatch-op 'app.state/Op
   :files $ {}
@@ -1139,7 +1138,7 @@
             app.util :refer $ random-number
     'app.comp.nav $ %{} 'FileEntry
       :defs $ {}
-        'comp-nav $ %{} 'CodeEntry (:doc |)
+        'comp-nav $ %{} 'CodeEntry
           :code $ quote $ defcomp comp-nav (store)
             let
                 tab $ :tab store
@@ -1165,14 +1164,12 @@
                               {}
                           <> name
                   []
-          :examples $ []
-          :schema $ quote $ Fn app.state/Store (-> respo.schema/Component)
-        'style-nav $ %{} 'CodeEntry (:doc |)
+          :schema $ quote $ Fn app.state/Store (-> respo.schema/Component) (:features :io :state)
+        'style-nav $ %{} 'CodeEntry
           :code $ quote $ defstyle style-nav
             {} $ |& $ {} (:position :absolute) (:top 12)
-          :examples $ []
           :schema $ quote String
-        'style-tab $ %{} 'CodeEntry (:doc |)
+        'style-tab $ %{} 'CodeEntry
           :code $ quote $ defstyle style-tab
             {}
               |& $ {} (:line-height |1.4) (:margin-top 2) (:padding "|0 8px") (:width :fit-content)
@@ -1184,23 +1181,20 @@
               |&:hover $ {}
                 :background-color $ hsl 0 0 0 0.5
                 :color :white
-          :examples $ []
           :schema $ quote String
-        'tabs $ %{} 'CodeEntry (:doc |)
+        'tabs $ %{} 'CodeEntry
           :code $ quote $ def tabs
             [] (NavTab :key :cube :title |Cube :theme :light) (NavTab :key :helicoid :title |Helicoid :theme :dark) (NavTab :key :hyperbolic-helicoid :title |Hyperbolic-helicoid :theme :light) (NavTab :key :globe :title |Globe :theme :light) (NavTab :key :fur :title |Fur :theme :light) (NavTab :key :petal-wireframe :title |Petal-wireframe :theme :light) (NavTab :key :mums :title |Mums :theme :light) (NavTab :key :flower-ball :title |Ball :theme :light) (NavTab :key :blow :title |Blow :theme :light) (NavTab :key :triangles :title |Triangles :theme :light) (NavTab :key :segments :title |Segments :theme :light) (NavTab :key :quaternion-fold :title |Quaternion-fold :theme :dark) (NavTab :key :hopf :title |Hopf :theme :dark) (NavTab :key :fireworks :title |Fireworks :theme :dark) (NavTab :key :blinks :title |Blinks :theme :dark) (NavTab :key :split-triangles :title "|Split Triangles" :theme :light) (NavTab :key :cubes-tree :title "|Cubes tree" :theme :light) (NavTab :key :prime-walk :title "|Prime Walk" :theme :dark) (NavTab :key :prime-pyramid :title "|Prime pyramid" :theme :dark) (NavTab :key :tree-1 :title "|Tree 1" :theme :dark) (NavTab :key :tree-2 :title "|Tree 2" :theme :dark) (NavTab :key :tree-3 :title "|Tree 3" :theme :dark) (NavTab :key :sedimentary :title |Sedimentary :theme :dark) (NavTab :key :concentric :title |Concenytic :theme :dark) (NavTab :key :snowing :title |Snowing :theme :dark)
-          :examples $ []
           :schema $ quote $ List NavTab
-      :ns $ %{} 'NsEntry (:doc |)
-        :code $ quote $ ns app.comp.nav
-          :require
-            respo.core :refer $ defcomp defeffect <> >> div button textarea span input list->
-            respo.comp.space :refer $ =<
-            respo.css :refer $ defstyle
-            respo-ui.css :as css
-            respo.util.format :refer $ hsl
-            app.config :refer $ hide-tabs?
-            app.state :refer $ Op NavTab
+      :ns $ %{} 'NsEntry $ :code
+        quote $ ns app.comp.nav $ :require
+          respo.core :refer $ defcomp defeffect <> >> div button textarea span input list->
+          respo.comp.space :refer $ =<
+          respo.css :refer $ defstyle
+          respo-ui.css :as css
+          respo.util.format :refer $ hsl
+          app.config :refer $ hide-tabs?
+          app.state :refer $ Op NavTab
     'app.comp.patels $ %{} 'FileEntry
       :defs $ {}
         'build-quadratic-curve $ %{} 'CodeEntry (:doc |)
